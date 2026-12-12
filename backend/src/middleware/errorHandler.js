@@ -25,12 +25,18 @@ function errorHandler(error, _req, res, next) {
     console.error(error);
   }
 
-  return res.status(statusCode).json({
+  const response = {
     error: {
       code,
       message
     }
-  });
+  };
+
+  if (error.details) {
+    response.error.details = error.details;
+  }
+
+  return res.status(statusCode).json(response);
 }
 
 module.exports = errorHandler;
