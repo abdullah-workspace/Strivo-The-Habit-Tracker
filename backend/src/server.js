@@ -1,8 +1,9 @@
 const app = require('./app');
 const connectDatabase = require('./config/database');
-const { port } = require('./config/env');
+const { port, validateJwtConfig } = require('./config/env');
 
 async function startServer() {
+  validateJwtConfig();
   await connectDatabase();
 
   app.listen(port, () => {
