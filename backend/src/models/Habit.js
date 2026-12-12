@@ -18,7 +18,16 @@ const habitSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum: ['health', 'fitness', 'learning', 'productivity', 'mindfulness', 'personal'],
+      enum: [
+        'Health',
+        'Fitness',
+        'Learning',
+        'Productivity',
+        'Personal Development',
+        'Mindfulness',
+        'Lifestyle',
+        'Other'
+      ],
       required: true
     },
     frequency: {
