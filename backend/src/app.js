@@ -5,6 +5,8 @@ const errorHandler = require('./middleware/errorHandler');
 const notFound = require('./middleware/notFound');
 const { corsOrigins } = require('./config/env');
 const authRoutes = require('./routes/authRoutes');
+const achievementRoutes = require('./routes/achievementRoutes');
+const analyticsRoutes = require('./routes/analyticsRoutes');
 const habitLogRoutes = require('./routes/habitLogRoutes');
 const habitRoutes = require('./routes/habitRoutes');
 const healthRoutes = require('./routes/healthRoutes');
@@ -25,6 +27,8 @@ app.use(
 );
 app.use(express.json());
 app.use('/api/auth', authRoutes);
+app.use('/api/achievements', achievementRoutes);
+app.use('/api/analytics', analyticsRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/habits', habitRoutes);
 app.use('/api/habit-logs', habitLogRoutes);

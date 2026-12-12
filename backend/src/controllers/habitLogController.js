@@ -47,7 +47,8 @@ async function deleteHabitCompletion(req, res, next) {
     );
     return res.status(200).json({
       message: 'Completion undone.',
-      streak: result.streak
+      streak: result.streak,
+      newlyUnlockedAchievements: result.newlyUnlockedAchievements
     });
   } catch (error) {
     return next(error);
