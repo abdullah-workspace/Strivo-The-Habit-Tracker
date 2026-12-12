@@ -3,6 +3,7 @@ const Habit = require('../models/Habit');
 const HabitLog = require('../models/HabitLog');
 const User = require('../models/User');
 const { calculateStreaks } = require('./streakService');
+const { evaluateUserAchievements } = require('./achievementService');
 const { isScheduled, listScheduledDates } = require('./scheduleService');
 const {
   addDays,
@@ -188,7 +189,8 @@ async function completeHabit(userId, habitId, date, details) {
   }
 
   const streak = await getHabitStreak(userId, habit, user.timezone);
-  return { log, streak };
+  const newlyUnlockedAchievements = await evaluateUserAchievements(userId, user.timezone);
+  return { log, streak, newlyUnlockedAchievements };
 }
 
 async function undoHabitCompletion(userId, habitId, date) {
@@ -206,7 +208,8 @@ async function undoHabitCompletion(userId, habitId, date) {
   }
 
   const streak = await getHabitStreak(userId, habit, user.timezone);
-  return { log, streak };
+  const newlyUnlockedAchievements = await evaluateUserAchievements(userId, user.timezone);
+  return { log, streak, newlyUnlockedAchievements };
 }
 
 module.exports = {
