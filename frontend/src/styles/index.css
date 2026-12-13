@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --background: #fbf6ec;
+  --surface: #fbf6ec;
+  --surface-elevated: #fff9f0;
+  --sand: #f6e0b5;
+  --sand-foreground: #724e0a;
+  --text-primary: #724e0a;
+  --text-secondary: #6a5837;
+  --primary: #724e0a;
+  --primary-foreground: #fbf6ec;
+  --accent: #dbbc08;
+  --accent-foreground: #724e0a;
+  --amber: #d28c09;
+  --border: #a88b4e;
+  --success: #66551c;
+  --warning: #77500e;
+  --danger: #8c4034;
+  --focus: #856700;
+  --progress-track: #724e0a;
+  --overlay: #442d08;
+  --background-rgb: 251 246 236;
+  --surface-rgb: 251 246 236;
+  --surface-elevated-rgb: 255 249 240;
+  --sand-rgb: 246 224 181;
+  --sand-foreground-rgb: 114 78 10;
+  --text-primary-rgb: 114 78 10;
+  --text-secondary-rgb: 106 88 55;
+  --primary-rgb: 114 78 10;
+  --primary-foreground-rgb: 251 246 236;
+  --accent-rgb: 219 188 8;
+  --accent-foreground-rgb: 114 78 10;
+  --amber-rgb: 210 140 9;
+  --border-rgb: 168 139 78;
+  --success-rgb: 102 85 28;
+  --warning-rgb: 119 80 14;
+  --danger-rgb: 140 64 52;
+  --focus-rgb: 133 103 0;
+  --progress-track-rgb: 114 78 10;
+  --overlay-rgb: 68 45 8;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #1f1505;
+  --surface: #2a1d08;
+  --surface-elevated: #36260b;
+  --sand: #8a6a1c;
+  --sand-foreground: #fbf6ec;
+  --text-primary: #fbf6ec;
+  --text-secondary: #dbcba6;
+  --primary: #724e0a;
+  --primary-foreground: #fbf6ec;
+  --accent: #dbbc08;
+  --accent-foreground: #724e0a;
+  --amber: #d28c09;
+  --border: #9c771b;
+  --success: #d8c774;
+  --warning: #e7b45a;
+  --danger: #e39a8b;
+  --focus: #dbbc08;
+  --progress-track: #80611f;
+  --overlay: #120c02;
+  --background-rgb: 31 21 5;
+  --surface-rgb: 42 29 8;
+  --surface-elevated-rgb: 54 38 11;
+  --sand-rgb: 138 106 28;
+  --sand-foreground-rgb: 251 246 236;
+  --text-primary-rgb: 251 246 236;
+  --text-secondary-rgb: 219 203 166;
+  --primary-rgb: 114 78 10;
+  --primary-foreground-rgb: 251 246 236;
+  --accent-rgb: 219 188 8;
+  --accent-foreground-rgb: 114 78 10;
+  --amber-rgb: 210 140 9;
+  --border-rgb: 156 119 27;
+  --success-rgb: 216 199 116;
+  --warning-rgb: 231 180 90;
+  --danger-rgb: 227 154 139;
+  --focus-rgb: 219 188 8;
+  --progress-track-rgb: 128 97 31;
+  --overlay-rgb: 18 12 2;
+}
+
+@layer base {
+  html {
+    @apply min-h-full scroll-smooth;
+  }
+
+  body {
+    @apply min-h-screen bg-background font-sans text-text-primary antialiased;
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
