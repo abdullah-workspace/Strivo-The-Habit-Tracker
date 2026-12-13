@@ -2,11 +2,11 @@
 
 ## 1. Brand Overview
 
-Strivo is a calm, premium productivity product. It should encourage progress without creating pressure or visual noise. The interface uses restrained green tones, warm neutrals, gold accents, clear typography, and consistent spacing.
+Strivo is a calm, premium productivity product. It should encourage progress without creating pressure or visual noise. The interface uses warm cream and sand surfaces, deep-brown text and actions, restrained gold and amber accents, clear typography, and consistent spacing.
 
 **Brand name:** Strivo  
 **Tagline:** Build Better. Become Better.  
-**Personality:** Modern, calm, motivational, trustworthy, minimal, productive.
+**Personality:** Modern, calm, motivational, trustworthy, minimal, productive. Use warm cream and sand surfaces, deep-brown text and actions, and restrained gold and amber accents.
 
 ## 2. Logo Direction
 
@@ -16,51 +16,58 @@ Use a simple logomark based on an upward path, check mark, or structured growth 
 
 | Token | Hex | Usage |
 |---|---|---|
-| Primary dark green | `#263A30` | Primary actions, strong text, sidebar |
-| Deep forest | `#17251F` | Dark backgrounds and high emphasis |
-| Muted sage | `#A5B9A8` | Secondary accents and calm states |
-| Warm off-white | `#F2F0E9` | Light page surfaces |
-| Soft cream | `#FAF9F5` | Cards and elevated surfaces |
-| Muted gold | `#C6A77B` | Achievement and highlight accents |
-| Secondary text | `#777F79` | Supporting text |
-| Border | `#E5E7E2` | Dividers and component boundaries |
+| Warm cream | `#FBF6EC` | Light page and card surfaces |
+| Soft sand | `#F6E0B5` | Light secondary surfaces and subtle fills |
+| Deep brown | `#724E0A` | Primary actions, strong text, and sidebar |
+| Muted gold | `#DBBC08` | Progress fills, highlights, and achievement accents |
+| Amber | `#D28C09` | Secondary chart and highlight accents |
+| Light secondary text | `#6A5837` | Supporting text on light surfaces |
+| Dark background | `#1F1505` | Dark page background |
+| Dark surface | `#2A1D08` | Dark cards and raised surfaces |
 
-Avoid gradients, neon colors, pure black as the default, and pure white for every light-theme surface.
+Use derived, darker gold for light-theme focus rings and borders where the brand gold itself lacks contrast. Dark-theme sand is deepened to `#8A6A1C` so cream text remains readable and the surface is distinct from the background. Gold and amber are not small text colors on light surfaces. Avoid gradients, neon colors, pure black, and pure white.
 
 ## 4. Light Theme Tokens
 
 | Token | Value |
 |---|---|
-| `--background` | `#F2F0E9` |
-| `--surface` | `#FAF9F5` |
-| `--surface-elevated` | `#FFFFFF` sparingly |
-| `--text-primary` | `#17251F` |
-| `--text-secondary` | `#777F79` |
-| `--primary` | `#263A30` |
-| `--accent` | `#C6A77B` |
-| `--sage` | `#A5B9A8` |
-| `--border` | `#E5E7E2` |
-| `--success` | `#4F765D` |
-| `--warning` | `#A77B3D` |
-| `--danger` | `#A84E48` |
+| `--background` | `#FBF6EC` |
+| `--surface` | `#FBF6EC` |
+| `--surface-elevated` | `#FFF9F0` |
+| `--text-primary` | `#724E0A` |
+| `--text-secondary` | `#6A5837` |
+| `--primary` | `#724E0A` |
+| `--primary-foreground` | `#FBF6EC` |
+| `--accent` | `#DBBC08` |
+| `--amber` | `#D28C09` |
+| `--border` | `#A88B4E` |
+| `--success` | `#66551C` |
+| `--warning` | `#77500E` |
+| `--danger` | `#8C4034` |
+| `--focus` | `#856700` |
 
 ## 5. Dark Theme Tokens
 
 | Token | Value |
 |---|---|
-| `--background` | `#17251F` |
-| `--surface` | `#203028` |
-| `--surface-elevated` | `#263A30` |
-| `--text-primary` | `#F2F0E9` |
-| `--text-secondary` | `#A5B9A8` |
-| `--primary` | `#A5B9A8` |
-| `--accent` | `#C6A77B` |
-| `--border` | `#34483D` |
-| `--success` | `#86A98F` |
-| `--warning` | `#D1B27E` |
-| `--danger` | `#D58A82` |
+| `--background` | `#1F1505` |
+| `--surface` | `#2A1D08` |
+| `--surface-elevated` | `#36260B` |
+| `--text-primary` | `#FBF6EC` |
+| `--text-secondary` | `#DBCBA6` |
+| `--primary` | `#724E0A` |
+| `--primary-foreground` | `#FBF6EC` |
+| `--accent` | `#DBBC08` |
+| `--amber` | `#D28C09` |
+| `--border` | `#9C771B` |
+| `--success` | `#D8C774` |
+| `--warning` | `#E7B45A` |
+| `--danger` | `#E39A8B` |
+| `--focus` | `#DBBC08` |
 
 Theme switching is stored per user when authenticated or locally for visitors. Color contrast must remain accessible in both themes.
+
+Primary buttons retain the deep-brown background and cream foreground in both themes. On dark surfaces, use a gold outline so the button boundary remains distinct from the deep background. Use `--focus` for visible keyboard focus; do not rely on the standard gold accent against a light surface.
 
 ## 6. Typography
 
@@ -110,9 +117,9 @@ Desktop page padding should be 32 px. Compact mobile padding should be 16 px.
 
 Use very subtle elevation:
 
-- Card: `0 1px 2px rgba(23, 37, 31, 0.05)`
-- Raised menu: `0 8px 24px rgba(23, 37, 31, 0.10)`
-- Modal: `0 20px 48px rgba(23, 37, 31, 0.16)`
+- Card: `0 1px 2px rgba(114, 78, 10, 0.05)`
+- Raised menu: `0 8px 24px rgba(114, 78, 10, 0.10)`
+- Modal: `0 20px 48px rgba(114, 78, 10, 0.16)`
 
 Avoid heavy drop shadows.
 
@@ -120,7 +127,7 @@ Avoid heavy drop shadows.
 
 ### Primary
 
-- Dark green background.
+- Deep-brown background (`--primary`) with cream text (`--primary-foreground`).
 - Cream or light text.
 - Height 40 px desktop and 44 px mobile.
 - Minimum 8 px internal horizontal spacing.
@@ -193,23 +200,24 @@ Use compact status badges for:
 - Locked
 - Unlocked
 
-Unlocked achievement badges use muted gold sparingly. Text must remain visible in dark theme.
+Unlocked achievement badges use muted gold sparingly. Use deep-brown text on gold fills and cream text on darkened sand fills. Status text uses the semantic success, warning, or danger token; text must retain at least 4.5:1 contrast in both themes.
 
 ## 18. Achievement Components
 
-Achievement cards show an icon, name, description, progress, and locked or unlocked state. Unlock animations are brief and restrained. Do not trigger full-screen or repetitive animation.
+Achievement cards show an icon, name, description, progress, and locked or unlocked state. Unlocked badges use gold as a fill or highlight, never as small text on a light surface. Pair gold fills with deep-brown foregrounds. Unlock animations are brief and restrained. Do not trigger full-screen or repetitive animation.
 
 ## 19. Progress Bars
 
 - 6 to 8 px height.
-- Strong primary or sage fill.
+- Muted-gold fill on a contrasting deep-brown track.
 - Numeric label outside or adjacent.
 - Use accessible progress semantics.
 
 ## 20. Charts
 
-- Palette: primary green, sage, muted gold, neutral gray.
+- Use the shared frontend `CHART_PALETTE`: brown `#724E0A`, gold `#DBBC08`, amber `#D28C09`, sand `#F6E0B5`, and neutral `#8E8576`.
 - Avoid overly saturated series.
+- Do not use gold or amber as small text on a light chart surface; use them for fills, lines, and highlights with accessible labels.
 - Provide tooltips and text labels.
 - At least one content summary should remain available outside the chart.
 - Charts use responsive containers and fixed height ranges.
@@ -256,6 +264,8 @@ At mobile sizes, tables become stacked views or use horizontal-contained summari
 ## 26. Accessibility Guidelines
 
 - Minimum contrast ratio: 4.5:1 for normal text.
+- Interactive component boundaries, icons, and focus indicators maintain at least 3:1 contrast against adjacent colors in both themes.
+- Primary action text remains cream on deep brown; focus rings use the theme-specific `--focus` token rather than the accent gold on light surfaces.
 - Minimum touch target: 44 px.
 - All icons used without visible text require accessible labels.
 - Headings follow a logical page hierarchy.
