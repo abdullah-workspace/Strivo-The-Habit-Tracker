@@ -1,12 +1,12 @@
 # Project State
-_Last updated: 2026-12-13 14:47 +05:00_
+_Last updated: 2026-12-13_
 
 ## Current phase
-Phase 5a - frontend foundation, authentication UI, and warm-neutral theme/landing redesign
+Frontend feature pages (Phase 5b/5c) - Stages 1-6 complete; Stage 7 in progress
 
 ## Completed
 - **Backend:** Express application, MongoDB connection configuration, centralized error handling, CORS allowlist, health endpoint, five Mongoose models, achievement seed script, JWT authentication, bcryptjs password hashing, Zod request validation, authenticated profile routes, owner-scoped habit CRUD/status APIs, habit-log history/calendar/completion/undo APIs, pure scheduling/streak calculations, owner-scoped analytics APIs, and database-driven achievement evaluation.
-- **Frontend:** Vite + React JavaScript application with Tailwind CSS, React Router, Axios, Lucide React, Chart.js/react-chartjs-2, accessible warm cream/brown/gold light and dark themes, redesigned responsive landing page, shared token-based components, bearer-token API/auth services, session restoration, protected/public routes, responsive app navigation, login/register pages, route error boundary, and placeholder views for later application pages.
+- **Frontend:** Vite + React JavaScript application with Tailwind CSS, React Router, Axios, Lucide React, Chart.js/react-chartjs-2, accessible warm cream/brown/gold light and dark themes, redesigned responsive landing page, shared token-based components, bearer-token API/auth services, session restoration, protected/public routes, responsive app navigation, login/register pages, route error boundary, endpoint service modules, shared calendar/category/schedule helpers, a working My Habits management page, daily tracking with API-backed completion, undo, streak, and calendar views, an API-backed dashboard, analytics with weekly/monthly charts, consistency ranking, category progress and habit drill-down, and achievement gallery with API-backed progress and filters.
 - **DevOps:** `k8s/` and `monitoring/` directory skeletons only. Docker, Compose, Jenkins, and deployment configuration are not implemented.
 
 ## File and folder map
@@ -33,12 +33,22 @@ Phase 5a - frontend foundation, authentication UI, and warm-neutral theme/landin
 - `frontend/src/main.jsx` and `App.jsx` - Vite application entry and public/protected route map.
 - `frontend/src/context/ThemeContext.jsx` and `AuthContext.jsx` - Local theme preference and authentication/session state.
 - `frontend/src/services/api.js` and `authService.js` - Environment-configured Axios client, bearer token, 401 handling, and backend auth API calls.
+- `frontend/src/services/habitService.js`, `habitLogService.js`, `analyticsService.js`, and `achievementService.js` - API wrappers matching the backend routes and response envelopes.
+- `frontend/src/services/apiRequest.js` - Shared Axios response/error normalization using the existing API error helpers.
+- `frontend/src/utils/dateUtils.js` - Local date keys, adjacent dates, month range, weekday labels, schedule summaries, and habit categories.
+- `frontend/src/utils/dateUtils.test.js` - Timezone date-key test coverage.
 - `frontend/src/components/` - Shared form, feedback, modal, progress, badge, theme, and route-guard components.
 - `frontend/src/constants/chartPalette.js` - Shared brown, gold, amber, sand, and neutral Chart.js colors.
 - `frontend/src/components/ErrorBoundary.jsx` - Catches route render crashes and presents a visible reload screen.
 - `frontend/src/layouts/` - Split authentication layout and responsive desktop/mobile app navigation.
 - `frontend/src/layouts/AppLayout.test.jsx` - Authenticated layout, logout error, and `/app/*` route rendering tests.
 - `frontend/src/pages/` - Landing, login, registration, and later-feature placeholder pages.
+- `frontend/src/pages/HabitsPage.jsx` - Owner-scoped habit list, filters, status changes, and delete confirmation.
+- `frontend/src/components/HabitFormModal.jsx` - Validated create/edit form with weekday selection and preserved server errors.
+- `frontend/src/pages/TrackingPage.jsx` - Date-based scheduled habits, API completion/undo and streak responses, weekly progress, and monthly activity calendar.
+- `frontend/src/pages/DashboardPage.jsx` - Authenticated API-backed overview metrics, weekly completion chart, recent activity, and upcoming schedules.
+- `frontend/src/pages/AnalyticsPage.jsx` - Timezone-initialized date ranges, weekly/monthly charts, category progress, API-calculated habit consistency ranking, and per-habit details.
+- `frontend/src/pages/AchievementsPage.jsx` - API-backed achievement gallery, locked/unlocked filters, server progress, and unlock dates.
 - `frontend/src/styles/index.css` and `frontend/tailwind.config.js` - Theme CSS variables and Tailwind token bindings.
 - `frontend/src/test/` - Vitest and React Testing Library setup; route, login, theme, and modal tests.
 - `frontend/.env.example` - Public frontend API base URL (`VITE_API_URL`).
@@ -90,6 +100,13 @@ Phase 5a - frontend foundation, authentication UI, and warm-neutral theme/landin
 - Completion percentage covers scheduled occurrences from the habit start date through the current local date, including an incomplete scheduled current day, and is rounded to one decimal place.
 - Habit history defaults to page 1 with 50 results; page size is capped at 100. Habit deletion removes associated logs before responding.
 
+## Phase 5 analytics design decisions
+- Analytics range defaults use the authenticated user's timezone; week selection sends a local calendar date and month selection sends `YYYY-MM`.
+- Weekly, monthly, category, and habit values are rendered from API responses. The consistency list sorts server-returned per-habit percentages; no metrics are calculated in the browser.
+- Category summaries and per-habit progress use the selected month range. Per-habit data is requested from the existing owner-scoped endpoint for each active habit because the backend does not expose a bulk consistency-ranking endpoint.
+- Weekly and monthly Chart.js visualizations use the shared warm `CHART_PALETTE` and include readable text summaries and screen-reader descriptions.
+- Achievement state and progress are read from `/api/achievements/me`; the UI only filters and summarizes returned status values and does not evaluate unlock rules.
+
 ## Database collections and indexes
 - `users`: unique `email`; `createdAt`.
 - `habits`: category enum Health, Fitness, Learning, Productivity, Personal Development, Mindfulness, Lifestyle, Other; `(userId, status)`; `(userId, startDate)`.
@@ -140,7 +157,13 @@ The frontend defaults `VITE_API_URL` to `http://localhost:5000/api`; the backend
 - Backend test result: 8 suites and 49 tests passed on 2026-12-12.
 - Frontend tests: Vitest/React Testing Library coverage for protected-route redirection/access, login validation/submission/server errors, system/saved theme behavior, and modal focus/keyboard handling.
 - Frontend tests: AppLayout/sidebar and outlet, logout failure feedback, each `/app/*` route, and route error-boundary fallback are covered.
-- Frontend test result: 6 files and 18 tests passed; production Vite build succeeded on 2026-12-13.
+- Frontend test result: 10 files and 25 tests passed; production Vite build succeeded on 2026-12-13.
+- Stage 1 verification: the frontend test suite passed (6 files, 18 tests) and the production build succeeded after adding API service wrappers and shared helpers.
+- Stage 2 verification: frontend tests passed (6 files, 18 tests) and the production build succeeded after adding the My Habits workflow.
+- Stage 3 verification: frontend tests passed (6 files, 18 tests) and the production build succeeded after adding daily tracking and calendar activity.
+- Stage 4 verification: frontend tests passed (7 files, 20 tests) and the production build succeeded after adding the API-backed dashboard and new-user state.
+- Stage 5 verification: frontend tests passed (9 files, 23 tests) and the production build succeeded after adding analytics ranges, charts, ranking, and category progress.
+- Stage 6 verification: frontend tests passed (10 files, 25 tests) and the production build succeeded after adding the filtered achievement gallery.
 - Frontend theme uses the warm-neutral palette in `docs/03-Theme-and-UI-UX-Guidelines.md`; landing page includes a labeled sample illustration, four features, a three-step guide, and final registration CTA.
 - Browser verification rendered Landing, Login, Register, and all seven `/app/*` routes in both themes at 390px and 1280px widths with no horizontal overflow.
 - Audited contrast ratios pass in both themes: secondary text 6.36:1 light / 11.22:1 dark; focus/link 4.95:1 / 9.60:1; borders 3.01:1 / 3.97:1; primary button text 6.94:1 in each; gold progress fill/track 3.99:1 / 3.07:1.
@@ -153,8 +176,8 @@ The frontend defaults `VITE_API_URL` to `http://localhost:5000/api`; the backend
 - The backend uses Mongoose 9, which requires Node.js 20.19 or newer.
 - The first test run requires downloading the pinned MongoDB test binary; subsequent runs reuse the local cache.
 - Logout is stateless: clients discard the token; an issued JWT remains valid until expiry.
-- Habit management, daily tracking, dashboard analytics, achievement, profile, and settings frontend pages are placeholders; frontend feature workflows are not implemented.
+- Profile and settings workflows remain to be implemented in the current frontend feature stages.
 - Docker, Compose, Jenkins, Azure/Kubernetes, and monitoring features are not implemented.
 
 ## Next phase
-Frontend feature pages and API integration (not started).
+Stage 7 - Profile and Settings (editable profile/timezone, refreshed auth context, theme preference, and logout).

@@ -3,7 +3,8 @@ export default function ProgressBar({
   max = 100,
   label,
   ariaLabel,
-  className = ''
+  className = '',
+  fillClassName = 'bg-accent'
 }) {
   const safeMax = Number.isFinite(max) && max > 0 ? max : 100;
   const safeValue = Number.isFinite(value) ? Math.min(Math.max(value, 0), safeMax) : 0;
@@ -21,7 +22,7 @@ export default function ProgressBar({
         className="h-2 overflow-hidden rounded-full bg-progress-track"
       >
         <div
-          className="h-full rounded-full bg-accent transition-[width] duration-200"
+          className={`h-full rounded-full transition-[width] duration-200 ${fillClassName}`}
           style={{ width: `${percentage}%` }}
         />
       </div>

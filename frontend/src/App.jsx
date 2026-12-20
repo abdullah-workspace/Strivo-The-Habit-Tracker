@@ -3,9 +3,15 @@ import AppLayout from './layouts/AppLayout';
 import AuthLayout from './layouts/AuthLayout';
 import ErrorBoundary from './components/ErrorBoundary';
 import LandingPage from './pages/LandingPage';
+import AchievementsPage from './pages/AchievementsPage';
+import AnalyticsPage from './pages/AnalyticsPage';
+import DashboardPage from './pages/DashboardPage';
+import HabitsPage from './pages/HabitsPage';
 import LoginPage from './pages/LoginPage';
-import PlaceholderPage from './pages/PlaceholderPage';
 import RegisterPage from './pages/RegisterPage';
+import ProfilePage from './pages/ProfilePage';
+import SettingsPage from './pages/SettingsPage';
+import TrackingPage from './pages/TrackingPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import PublicRoute from './components/PublicRoute';
 
@@ -23,13 +29,13 @@ export default function App() {
         <Route path="/app" element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<PlaceholderPage />} />
-            <Route path="habits" element={<PlaceholderPage />} />
-            <Route path="tracking" element={<PlaceholderPage />} />
-            <Route path="analytics" element={<PlaceholderPage />} />
-            <Route path="achievements" element={<PlaceholderPage />} />
-            <Route path="profile" element={<PlaceholderPage />} />
-            <Route path="settings" element={<PlaceholderPage />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="habits" element={<HabitsPage />} />
+            <Route path="tracking" element={<TrackingPage />} />
+            <Route path="analytics" element={<AnalyticsPage />} />
+            <Route path="achievements" element={<AchievementsPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="settings" element={<SettingsPage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
