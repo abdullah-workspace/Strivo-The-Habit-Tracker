@@ -39,6 +39,18 @@ describe('health API', () => {
   });
 });
 
+describe('Prometheus metrics', () => {
+  test('exposes HTTP metrics in Prometheus text format', async () => {
+    await request(app).get('/api/health');
+    const response = await request(app).get('/metrics');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain('text/plain');
+    expect(response.text).toContain('strivo_http_requests_total');
+    expect(response.text).toContain('strivo_http_request_duration_seconds');
+  });
+});
+
 describe('Mongoose models', () => {
   test('defines the required database indexes', () => {
     const indexDefinitions = (model) =>

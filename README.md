@@ -1,16 +1,18 @@
 # Strivo
 
-Strivo is a habit-tracking application built with the approved React, Express, and MongoDB stack. The backend provides authentication, owner-scoped habit tracking, timezone-aware analytics, and achievement evaluation. The frontend now has a responsive foundation, light/dark theme, authentication flows, and placeholder views; feature-specific habit and dashboard interfaces are not implemented yet.
+Strivo is a habit-tracking application built with the approved React, Express, and MongoDB stack. The backend provides authentication, owner-scoped habit tracking, timezone-aware analytics, and achievement evaluation. The frontend includes responsive habit management, tracking, dashboard, analytics, achievement, profile, and settings experiences. Docker Compose, Jenkins, and Kubernetes deployment files are provided for DevOps demonstrations.
 
 ## Repository layout
 
 ```text
-frontend/                  Vite + React application, theme, shared components, and auth UI
-backend/                  Express API, authentication, habits, analytics, achievements, Mongoose models, and tests
-k8s/                      Kubernetes structure reserved for a later phase
-monitoring/               Monitoring structure reserved for a later phase
-docs/                     Requirements, development strategy, and UI guidelines
-PROJECT_STATE.md          Current implementation state and verification notes
+frontend/                  Vite + React application, nginx configuration, theme, and feature pages
+backend/                  Express API, Dockerfile, authentication, features, Mongoose models, and tests
+k8s/                       Kubernetes manifests for the application and MongoDB
+monitoring/                Prometheus and Grafana configuration and dashboard
+docs/                      Requirements, development strategy, UI guidelines, and DevOps guide
+docker-compose.yml         Local frontend, backend, and MongoDB stack
+Jenkinsfile                CI/CD pipeline for tests, image publishing, and Kubernetes deployment
+PROJECT_STATE.md           Current implementation state and verification notes
 ```
 
 ## Backend setup
@@ -42,7 +44,10 @@ Invoke-RestMethod http://localhost:5000/api/health
 
 ## Frontend setup
 
-The frontend reads its backend URL from `VITE_API_URL`; the example points to the local API at `http://localhost:5000/api`. Keep the backend running on port `5000` with `CORS_ORIGINS=http://localhost:5173`.
+The frontend reads its backend URL from `VITE_API_URL` when supplied. Vite
+development defaults to `http://localhost:5000/api`; production defaults to the
+relative `/api` path. The Docker image serves the frontend with Nginx, which
+proxies `/api` requests to the backend without baking an API host into the build.
 
 In a second PowerShell terminal from the repository root:
 
@@ -55,9 +60,16 @@ npm run build
 npm run dev
 ```
 
-Open `http://localhost:5173`. Frontend component tests use Vitest, React Testing Library, and jsdom. Tests cover protected routes, login validation/submission, theme preference, modal keyboard focus, the authenticated app layout, logout failure feedback, and all `/app/*` routes. The frontend includes React Router, Axios, Tailwind CSS, Lucide React, Chart.js, and `react-chartjs-2`. Dashboard, habit management, tracking, analytics, achievements, profile, and settings are currently clean placeholder views; this foundation phase does not implement those feature pages.
+Open `http://localhost:5173`. Frontend component tests use Vitest, React Testing
+Library, and jsdom. The frontend includes React Router, Axios, Tailwind CSS,
+Lucide React, Chart.js, and `react-chartjs-2`.
 
-The app's light/dark design tokens follow `docs/03-Theme-and-UI-UX-Guidelines.md`: warm cream and sand surfaces, deep-brown text and actions, and gold/amber highlights. The landing page includes a responsive product illustration labeled as sample content, four product features, and a three-step introduction. Chart colors are centralized in `frontend/src/constants/chartPalette.js`. The selected theme is stored locally; on first visit it follows the browser's color-scheme preference. Authenticated API calls use the JWT returned by the backend and restore the session through `GET /api/auth/me`. A route render failure is caught by an application error boundary with a reload action. The `/app/*` pages remain placeholders at this stage.
+The app's light/dark design tokens follow
+`docs/03-Theme-and-UI-UX-Guidelines.md`: warm cream and sand surfaces, deep-brown
+text and actions, and gold/amber highlights. The selected theme is stored locally;
+authenticated API calls use the JWT returned by the backend and restore the
+session through `GET /api/auth/me`. A route render failure is caught by an
+application error boundary with a reload action.
 
 The palette's audited contrast pairs pass WCAG targets in both themes: body secondary text is 6.36:1 (light) and 11.22:1 (dark), the focus/link color is 4.95:1 and 9.60:1, and component borders are 3.01:1 and 3.97:1. Primary-button text is 6.94:1 in both themes; gold progress fill against its track is 3.99:1 (light) and 3.07:1 (dark).
 
@@ -120,6 +132,29 @@ The seven seeded achievement rules are `FIRST_STEP`, `GETTING_STARTED` (5 comple
 
 `npm test` runs Jest unit tests and Supertest integration tests against `mongodb-memory-server-core`; tests do not connect to `MONGODB_URI` or the real Strivo database. The in-memory database is removed after the test run. On the first test run, the MongoDB test binary is downloaded and cached locally.
 
+## DevOps quick start
+
+From the repository root, set a private JWT secret before starting Compose; the
+short fallback deliberately causes backend startup to fail until configured:
+
+```powershell
+$env:JWT_SECRET = 'replace-this-with-a-private-random-secret-of-at-least-32-bytes'
+docker compose config
+docker compose build
+docker compose up -d
+docker compose ps
+Invoke-RestMethod http://localhost:8080/api/health
+```
+
+The Compose stack publishes only the Nginx frontend on port 8080 and stores
+MongoDB data in a named volume. Do not run `docker compose down --volumes` unless
+you intend to remove the database data. The full Jenkins, Azure VM, Kubernetes,
+deployment, self-healing, and rollback instructions are in
+[`docs/devops-guide.md`](./docs/devops-guide.md). Jenkins expects the
+`dockerhub-creds` credential and a preconfigured `kubectl` context; Kubernetes
+requires the private `strivo-secrets` Secret to be created from the placeholder
+template before deploying the backend.
+
 ## Verification checklist
 
 - [ ] MongoDB is reachable using `MONGODB_URI` when running the API or seed script.
@@ -136,10 +171,15 @@ The seven seeded achievement rules are `FIRST_STEP`, `GETTING_STARTED` (5 comple
 - [ ] Frontend starts at `http://localhost:5173` and can reach the backend at port `5000`.
 - [ ] Light/dark theme follows system preference on first visit and can be toggled accessibly.
 - [ ] Landing page shows the responsive preview, four features, three steps, final call to action, and footer in both themes.
-- [ ] Login, registration, app navigation, and every placeholder page remain readable in both themes.
+- [ ] Login, registration, app navigation, and feature pages remain readable in both themes.
 - [ ] Keyboard focus is visible; check page layout at mobile, tablet, and desktop widths.
 - [ ] Login/register show inline validation, loading, and server-error states; protected routes require an authenticated session.
 - [ ] Frontend `npm test` and `npm run build` both pass.
 - [ ] Missing, invalid, and expired JWTs are rejected.
 - [ ] Responses do not contain password hashes or JWT signing secrets.
 - [ ] A browser request from an origin in `CORS_ORIGINS` is allowed; an unlisted origin is rejected.
+- [ ] `docker compose config` and `docker compose build` succeed.
+- [ ] Kubernetes readiness, self-healing, and rollout rollback demos succeed.
+- [ ] `GET /metrics` returns Prometheus text with request, latency, and process metrics.
+- [ ] Prometheus targets show the `strivo-backend` job as `UP`.
+- [ ] Grafana serves the provisioned `Strivo Overview` dashboard.

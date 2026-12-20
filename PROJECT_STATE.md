@@ -1,13 +1,13 @@
 # Project State
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-20 21:14 +05:00_
 
 ## Current phase
-Frontend feature pages (Phase 5b/5c) - Stages 1-6 complete; Stage 7 in progress
+Monitoring implementation - Prometheus metrics, Grafana dashboard provisioning, local Compose monitoring, and Kubernetes monitoring manifests added; live Docker/Kubernetes verification remains unavailable in this environment.
 
 ## Completed
 - **Backend:** Express application, MongoDB connection configuration, centralized error handling, CORS allowlist, health endpoint, five Mongoose models, achievement seed script, JWT authentication, bcryptjs password hashing, Zod request validation, authenticated profile routes, owner-scoped habit CRUD/status APIs, habit-log history/calendar/completion/undo APIs, pure scheduling/streak calculations, owner-scoped analytics APIs, and database-driven achievement evaluation.
 - **Frontend:** Vite + React JavaScript application with Tailwind CSS, React Router, Axios, Lucide React, Chart.js/react-chartjs-2, accessible warm cream/brown/gold light and dark themes, redesigned responsive landing page, shared token-based components, bearer-token API/auth services, session restoration, protected/public routes, responsive app navigation, login/register pages, route error boundary, endpoint service modules, shared calendar/category/schedule helpers, a working My Habits management page, daily tracking with API-backed completion, undo, streak, and calendar views, an API-backed dashboard, analytics with weekly/monthly charts, consistency ranking, category progress and habit drill-down, and achievement gallery with API-backed progress and filters.
-- **DevOps:** `k8s/` and `monitoring/` directory skeletons only. Docker, Compose, Jenkins, and deployment configuration are not implemented.
+- **DevOps:** Production-oriented backend and multi-stage frontend Dockerfiles, Nginx SPA/API proxy, Docker Compose stack with MongoDB persistence and health checks, root environment example, Jenkins test/build/publish/deploy pipeline, Kubernetes namespace/configuration/secret template, MongoDB PVC/Deployment/Service, backend/frontend Deployments and Services, backend HPA, Prometheus `/metrics` instrumentation, Grafana provisioning, Prometheus/Grafana Compose and Kubernetes manifests, and a step-by-step operations guide. Docker builds and live deployment have not been verified because Docker is not installed and no Jenkins/Kubernetes environment is configured here.
 
 ## File and folder map
 - `backend/src/app.js` - Express middleware and route setup.
@@ -19,6 +19,7 @@ Frontend feature pages (Phase 5b/5c) - Stages 1-6 complete; Stage 7 in progress
 - `backend/src/controllers/habitLogController.js` - History, date view, completion, undo, and calendar handlers.
 - `backend/src/controllers/analyticsController.js` and `achievementController.js` - Analytics and achievement API handlers.
 - `backend/src/middleware/` - JWT authentication, Zod body validation, not-found, and centralized error handlers.
+- `backend/src/middleware/httpMetrics.js` - Prometheus HTTP counters, latency histogram, default Node process metrics, and registry.
 - `backend/src/services/scheduleService.js` - Pure schedule checks and scheduled-date generation.
 - `backend/src/services/streakService.js` - Pure current/longest streak and completion percentage calculations.
 - `backend/src/services/habitService.js` and `habitLogService.js` - Owner-scoped persistence and API workflows.
@@ -33,6 +34,16 @@ Frontend feature pages (Phase 5b/5c) - Stages 1-6 complete; Stage 7 in progress
 - `frontend/src/main.jsx` and `App.jsx` - Vite application entry and public/protected route map.
 - `frontend/src/context/ThemeContext.jsx` and `AuthContext.jsx` - Local theme preference and authentication/session state.
 - `frontend/src/services/api.js` and `authService.js` - Environment-configured Axios client, bearer token, 401 handling, and backend auth API calls.
+- `frontend/Dockerfile` and `frontend/nginx.conf` - Vite production build, static Nginx hosting, SPA fallback, and backend `/api` reverse proxy.
+- `backend/Dockerfile` - Production dependency install, non-root Node runtime, and API health check.
+- `docker-compose.yml` and `.env.example` - Local frontend/backend/MongoDB services, environment configuration, network, volume, and health checks.
+- `Jenkinsfile` - Declarative test, image build/push, and main-branch Kubernetes deployment pipeline.
+- `k8s/` - Namespace, ConfigMap, secret template, persistent MongoDB, application Deployments/Services, and backend HPA.
+- `docs/devops-guide.md` - Compose, Docker Hub, Jenkins/Azure VM, Kubernetes deployment, self-healing, and rollback commands.
+- `monitoring/prometheus.yml` - Compose Prometheus backend scrape configuration.
+- `monitoring/prometheus-k8s.yaml` - Kubernetes Prometheus ConfigMap, Deployment, and NodePort Service.
+- `monitoring/grafana-k8s.yaml` - Kubernetes Grafana provisioning and NodePort Service.
+- `monitoring/grafana/` - Prometheus datasource and the provisioned Strivo overview dashboard.
 - `frontend/src/services/habitService.js`, `habitLogService.js`, `analyticsService.js`, and `achievementService.js` - API wrappers matching the backend routes and response envelopes.
 - `frontend/src/services/apiRequest.js` - Shared Axios response/error normalization using the existing API error helpers.
 - `frontend/src/utils/dateUtils.js` - Local date keys, adjacent dates, month range, weekday labels, schedule summaries, and habit categories.
@@ -124,6 +135,16 @@ Frontend feature pages (Phase 5b/5c) - Stages 1-6 complete; Stage 7 in progress
 - `VITE_API_URL`
 
 ## How to run it right now
+For the container stack, set a private `JWT_SECRET` in the shell or ignored root `.env` file. The Compose default deliberately fails backend validation instead of allowing an example secret:
+
+```powershell
+$env:JWT_SECRET = 'replace-this-with-a-private-random-secret-of-at-least-32-bytes'
+docker compose config
+docker compose build
+```
+
+Docker was unavailable in the current environment, so these Docker commands have not been successfully run. Do not run `docker compose up` unless explicitly requested.
+
 Configure `backend\.env` with the MongoDB and JWT values first. Run the backend in one PowerShell terminal from the repository root:
 
 ```powershell
@@ -154,10 +175,10 @@ The frontend defaults `VITE_API_URL` to `http://localhost:5000/api`; the backend
 - Jest/Supertest tests cover health/CORS behavior, model indexes, authentication/profile behavior, habit CRUD and validation, ownership, cascade deletion, log upsert/undo, pagination/date/calendar APIs, and schedule-aware streak responses.
 - Pure unit tests cover daily, selected-day, and weekly schedules; missed and undone occurrences; start-date/month/year boundaries; completion percentage; and Asia/Karachi versus UTC local dates.
 - Analytics and achievement tests cover empty summaries, month/year boundaries, owner isolation, per-habit progress, all seven rule thresholds, concurrent/repeated completion, newly unlocked response values, and non-revocation on undo.
-- Backend test result: 8 suites and 49 tests passed on 2026-12-12.
+- Backend test result: 8 suites and 50 tests passed on 2026-12-20.
 - Frontend tests: Vitest/React Testing Library coverage for protected-route redirection/access, login validation/submission/server errors, system/saved theme behavior, and modal focus/keyboard handling.
 - Frontend tests: AppLayout/sidebar and outlet, logout failure feedback, each `/app/*` route, and route error-boundary fallback are covered.
-- Frontend test result: 10 files and 25 tests passed; production Vite build succeeded on 2026-12-13.
+- Frontend test result: 12 files and 30 tests passed; production Vite build succeeded on 2026-12-20.
 - Stage 1 verification: the frontend test suite passed (6 files, 18 tests) and the production build succeeded after adding API service wrappers and shared helpers.
 - Stage 2 verification: frontend tests passed (6 files, 18 tests) and the production build succeeded after adding the My Habits workflow.
 - Stage 3 verification: frontend tests passed (6 files, 18 tests) and the production build succeeded after adding daily tracking and calendar activity.
@@ -177,7 +198,11 @@ The frontend defaults `VITE_API_URL` to `http://localhost:5000/api`; the backend
 - The first test run requires downloading the pinned MongoDB test binary; subsequent runs reuse the local cache.
 - Logout is stateless: clients discard the token; an issued JWT remains valid until expiry.
 - Profile and settings workflows remain to be implemented in the current frontend feature stages.
-- Docker, Compose, Jenkins, Azure/Kubernetes, and monitoring features are not implemented.
+- `docker compose config` and `docker compose build` remain unverified because the Docker CLI/Compose plugin are unavailable in this environment.
+- Jenkins execution requires a configured agent with Docker, Node.js, kubectl, the `dockerhub-creds` credential, and a Kubernetes context. The Kubernetes deployment stage requires `main` and a pre-created `strivo-secrets` Secret.
+- Azure VM/Jenkins/Kubernetes deployment, live HPA metrics, Compose monitoring, live Prometheus/Grafana targets, and rollout/self-healing demos have not been run because Docker and Kubernetes are unavailable in this environment.
+- Grafana local and Kubernetes demo credentials are intentionally simple and require replacement before production use.
+- Grafana Kubernetes storage is ephemeral (`emptyDir`) and needs persistent storage for a durable monitoring deployment.
 
 ## Next phase
-Stage 7 - Profile and Settings (editable profile/timezone, refreshed auth context, theme preference, and logout).
+Validate Compose and Kubernetes monitoring on a Docker/Kubernetes host, configure secure Grafana credentials and persistent storage, then prepare the final demonstration and release documentation.

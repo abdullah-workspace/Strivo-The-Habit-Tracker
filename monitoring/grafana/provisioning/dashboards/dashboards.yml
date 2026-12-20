@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: Strivo
+    orgId: 1
+    folder: Strivo
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

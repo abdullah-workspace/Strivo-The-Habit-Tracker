@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: strivo-config
+  namespace: strivo
+data:
+  MONGODB_URI: mongodb://mongo:27017/strivo
+  JWT_EXPIRES_IN: 1d
+  CORS_ORIGINS: http://localhost:30080
+  PORT: "3000"
